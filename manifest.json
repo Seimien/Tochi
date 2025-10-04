@@ -1,0 +1,15 @@
+{
+  "name": "TOCHI",
+  "short_name": "TOCHI",
+  "start_url": "/tochi.html",
+  "display": "standalone",
+  "background_color": "#008751",
+  "theme_color": "#008751",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
