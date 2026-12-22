@@ -43,11 +43,38 @@ export function OrderHandoff() {
       return;
     }
     setSubmitting(true); setError(null);
+    const legacyCodes = [...new Set(lines.map((line) => line.item.id).filter((id) => /^M\d{3}$/.test(id)))];
+    let itemIdByLegacyCode = new Map<string, string>();
+    let variantIdByLegacyKey = new Map<string, string>();
+    if (legacyCodes.length) {
+      const { data: legacyItems, error: lookupError } = await supabase
+        .from('menu_items')
+        .select('id,menu_code,variants:menu_variants(id,name,available)')
+        .in('menu_code', legacyCodes)
+        .eq('published', true)
+        .is('archived_at', null);
+      if (lookupError || !legacyItems || legacyItems.length !== legacyCodes.length) {
+        setSubmitting(false); setError('Your menu was refreshed. Please reopen your basket and try again.'); return;
+      }
+      itemIdByLegacyCode = new Map(legacyItems.map((item) => [item.menu_code, item.id]));
+      for (const item of legacyItems) for (const variant of item.variants ?? []) {
+        if (variant.available) variantIdByLegacyKey.set(`${item.menu_code}:${variant.name}`, variant.id);
+      }
+    }
+    const submittedLines = lines.map((line) => {
+      const isLegacy = /^M\d{3}$/.test(line.item.id);
+      const menuItemId = isLegacy ? itemIdByLegacyCode.get(line.item.id) : line.item.id;
+      const variantId = isLegacy && line.variant ? variantIdByLegacyKey.get(`${line.item.id}:${line.variant.name}`) : line.variant?.id;
+      return { menu_item_id: menuItemId, variant_id: variantId ?? null, quantity: line.quantity, special_instructions: line.instructions ?? '' };
+    });
+    if (submittedLines.some((line) => !line.menu_item_id)) {
+      setSubmitting(false); setError('A basket item is no longer available. Please refresh your basket.'); return;
+    }
     const idempotencyKey = crypto.randomUUID();
     const { data, error: rpcError } = await supabase.rpc('create_customer_order', {
       p_customer_name: name.trim(), p_customer_phone: phone, p_customer_instructions: instructions,
       p_idempotency_key: idempotencyKey,
-      p_lines: lines.map((line) => ({ menu_item_id: line.item.id, variant_id: line.variant?.id ?? null, quantity: line.quantity, special_instructions: line.instructions ?? '' }))
+      p_lines: submittedLines
     });
     setSubmitting(false);
     if (rpcError) { setError(rpcError.message); return; }
@@ -106,7 +133,7 @@ export function OrderHandoff() {
             </button>
           </form>}
 
-        {!integrationActive &&
+        {!integrationActive && !isSupabaseConfigured &&
         <div
           role="note"
           className="mt-block flex gap-3 rounded-card border border-amber-200 bg-amber-50 p-4">
@@ -122,6 +149,12 @@ export function OrderHandoff() {
               </p>
             </div>
           </div>
+        }
+
+        {isSupabaseConfigured && !reference &&
+        <p className="mt-4 text-[13px] leading-relaxed text-tochi-ink/65">
+            Submit your request first. The restaurant will confirm availability before you pay by MTN MoMo.
+          </p>
         }
 
         {ordering.pricesAreSamples &&

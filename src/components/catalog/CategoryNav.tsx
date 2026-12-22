@@ -14,20 +14,25 @@ export function CategoryNav({ categories, activeId, onSelect }: CategoryNavProps
     const list = listRef.current;
     const activeButton = list?.querySelector<HTMLButtonElement>(`[data-category="${activeId}"]`);
     if (!list || !activeButton) return;
+    const firstCategory = categories[0]?.id;
+    if (activeId === firstCategory) {
+      list.scrollTo({ left: 0, behavior: 'auto' });
+      return;
+    }
     const target = activeButton.offsetLeft - (list.clientWidth - activeButton.offsetWidth) / 2;
-    list.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
-  }, [activeId]);
+    list.scrollTo({ left: Math.min(list.scrollWidth - list.clientWidth, Math.max(0, target)), behavior: 'smooth' });
+  }, [activeId, categories]);
 
   return (
     <nav aria-label="Menu categories">
       <ul
         ref={listRef}
-        className="no-scrollbar flex gap-2 overflow-x-auto px-gutter pb-3 md:justify-center md:px-gutter-md">
+        className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto px-gutter pb-3 scroll-pl-gutter md:justify-center md:px-gutter-md">
         
         {categories.map((category) => {
           const isActive = category.id === activeId;
           return (
-            <li key={category.id} className="shrink-0">
+            <li key={category.id} className="shrink-0 snap-start">
               <button
                 type="button"
                 data-category={category.id}
