@@ -1,14 +1,21 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Check, Copy, Info, MessageCircle } from 'lucide-react';
 import { useBasket } from '../../contexts/BasketContext';
 import { business, ordering } from '../../data/business';
 import { formatRWF } from '../../utils/currency';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
 type CopyState = 'idle' | 'copied' | 'failed';
 
 export function OrderHandoff() {
   const { lines, total, count } = useBasket();
   const [copyState, setCopyState] = useState<CopyState>('idle');
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [instructions, setInstructions] = useState('');
+  const [reference, setReference] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const integrationActive = ordering.whatsappNumber.trim().length > 0;
 
   const summaryText = [
@@ -27,6 +34,24 @@ export function OrderHandoff() {
       setCopyState('failed');
     }
     window.setTimeout(() => setCopyState('idle'), 2400);
+  };
+
+  const submitOrder = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!supabase || !/^((\+250)|250|0)7[2389][0-9]{7}$/.test(phone) || !name.trim()) {
+      setError('Enter your name and a valid Rwanda mobile number.');
+      return;
+    }
+    setSubmitting(true); setError(null);
+    const idempotencyKey = crypto.randomUUID();
+    const { data, error: rpcError } = await supabase.rpc('create_customer_order', {
+      p_customer_name: name.trim(), p_customer_phone: phone, p_customer_instructions: instructions,
+      p_idempotency_key: idempotencyKey,
+      p_lines: lines.map((line) => ({ menu_item_id: line.item.id, variant_id: line.variant?.id ?? null, quantity: line.quantity, special_instructions: line.instructions ?? '' }))
+    });
+    setSubmitting(false);
+    if (rpcError) { setError(rpcError.message); return; }
+    setReference(data?.[0]?.order_reference ?? null);
   };
 
   const whatsappHref = integrationActive ?
@@ -64,6 +89,22 @@ export function OrderHandoff() {
             </span>
           </li>
         </ul>
+
+        {reference ?
+        <section className="mt-block rounded-card border border-tochi-green/25 bg-tochi-green-soft p-4">
+            <p className="text-sm font-semibold text-tochi-navy">Order received - {reference}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-tochi-ink/70">Please call the restaurant to confirm availability before paying. Do not share your MoMo PIN. Payment is verified by staff after confirmation.</p>
+          </section> :
+        <form onSubmit={submitOrder} className="mt-block space-y-3">
+            <p className="text-sm font-semibold text-tochi-navy">Your details</p>
+            <input value={name} onChange={(event) => setName(event.target.value)} required placeholder="Your name" className="h-12 w-full rounded-control border border-tochi-navy/15 px-3 text-sm outline-none focus:border-tochi-green focus:ring-2 focus:ring-tochi-green/25" />
+            <input value={phone} onChange={(event) => setPhone(event.target.value)} required inputMode="tel" placeholder="Rwanda number, e.g. 078..." className="h-12 w-full rounded-control border border-tochi-navy/15 px-3 text-sm outline-none focus:border-tochi-green focus:ring-2 focus:ring-tochi-green/25" />
+            <input value={instructions} onChange={(event) => setInstructions(event.target.value.slice(0, 500))} maxLength={500} placeholder="Order instructions (optional)" className="h-12 w-full rounded-control border border-tochi-navy/15 px-3 text-sm outline-none focus:border-tochi-green focus:ring-2 focus:ring-tochi-green/25" />
+            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+            <button type="submit" disabled={!isSupabaseConfigured || submitting} className="flex h-14 w-full items-center justify-center rounded-control bg-tochi-green text-sm font-semibold tracking-[0.12em] text-white disabled:cursor-not-allowed disabled:bg-tochi-navy/30">
+              {submitting ? 'SENDING...' : isSupabaseConfigured ? 'SUBMIT ORDER' : 'ORDERING SETUP REQUIRED'}
+            </button>
+          </form>}
 
         {!integrationActive &&
         <div

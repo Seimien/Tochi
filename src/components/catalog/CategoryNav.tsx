@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { categories } from '../../data/menu';
+import type { MenuCategory } from '../../types/menu';
 
 interface CategoryNavProps {
+  categories: MenuCategory[];
   activeId: string;
   onSelect: (id: string) => void;
 }
 
-export function CategoryNav({ activeId, onSelect }: CategoryNavProps) {
+export function CategoryNav({ categories, activeId, onSelect }: CategoryNavProps) {
   const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {

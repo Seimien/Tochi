@@ -1,18 +1,27 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BasketProvider } from './contexts/BasketContext';
 import { sampleBasket } from './data/menu';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
+import { useMenuCatalog } from './hooks/useMenuCatalog';
 import { Home } from './pages/Home';
 import { useScreenInit } from './useScreenInit';
 
 export function App() {
+  return <QueryClientProvider client={queryClient}><ConsumerApp /></QueryClientProvider>;
+}
+
+const queryClient = new QueryClient();
+
+function ConsumerApp() {
   useDocumentMeta();
   const screen = useScreenInit();
+  const { categories, items } = useMenuCatalog();
   const seededEntries =
   screen?.seedBasket === 'filled' ? sampleBasket : screen?.seedBasket === 'empty' ? [] : undefined;
 
   return (
-    <BasketProvider initialEntries={seededEntries}>
-      <Home />
+    <BasketProvider items={items} initialEntries={seededEntries}>
+      <Home categories={categories} items={items} />
     </BasketProvider>);
 
 }

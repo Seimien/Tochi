@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { menuItems } from '../data/menu';
+import { menuItems as fallbackItems } from '../data/menu';
 import type { BasketEntry, BasketLine, MenuVariant } from '../types/menu';
 
 const STORAGE_KEY = 'tochi-exclusive-basket';
@@ -18,10 +18,9 @@ interface BasketContextValue {
 
 const BasketContext = createContext<BasketContextValue | null>(null);
 
-const itemsById = new Map(menuItems.map((item) => [item.id, item]));
 const entryKey = (id: string, variantId?: string) => `${id}:${variantId ?? 'standard'}`;
 
-function readStoredBasket(): BasketEntry[] {
+function readStoredBasket(itemsById: Map<string, import('../types/menu').FoodItem>): BasketEntry[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
@@ -44,15 +43,21 @@ const clamp = (value: number) => Math.max(1, Math.min(MAX_QUANTITY, Math.round(v
 
 interface BasketProviderProps {
   children: React.ReactNode;
+  items?: import('../types/menu').FoodItem[];
   /** Overrides stored basket (used for previews). Not persisted. */
   initialEntries?: BasketEntry[];
 }
 
-export function BasketProvider({ children, initialEntries }: BasketProviderProps) {
+export function BasketProvider({ children, initialEntries, items = fallbackItems }: BasketProviderProps) {
   const persist = initialEntries === undefined;
+  const itemsById = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
   const [entries, setEntries] = useState<BasketEntry[]>(() =>
-  initialEntries ? initialEntries : readStoredBasket()
+  initialEntries ? initialEntries : readStoredBasket(new Map(fallbackItems.map((item) => [item.id, item])))
   );
+
+  useEffect(() => {
+    setEntries((previous) => previous.filter((entry) => itemsById.get(entry.id)?.published));
+  }, [itemsById]);
 
   useEffect(() => {
     if (!persist) return;
@@ -111,7 +116,7 @@ export function BasketProvider({ children, initialEntries }: BasketProviderProps
       removeItem,
       clear
     };
-  }, [entries, addItem, setQuantity, removeItem, clear]);
+  }, [entries, itemsById, addItem, setQuantity, removeItem, clear]);
 
   return <BasketContext.Provider value={value}>{children}</BasketContext.Provider>;
 }

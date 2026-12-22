@@ -4,15 +4,16 @@ import { CatalogSection } from '../components/catalog/CatalogSection';
 import { ConfirmationToast } from '../components/ConfirmationToast';
 import { FoodDetailModal } from '../components/FoodDetailModal';
 import { HeroSection } from '../components/hero/HeroSection';
-import { menuItems } from '../data/menu';
 import { scrollToElement } from '../hooks/useActiveCategory';
-import type { FoodItem } from '../types/menu';
+import type { FoodItem, MenuCategory } from '../types/menu';
 import { useScreenInit } from '../useScreenInit';
 
-export function Home() {
+interface HomeProps { categories: MenuCategory[]; items: FoodItem[]; }
+
+export function Home({ categories, items }: HomeProps) {
   const screen = useScreenInit();
   const [selectedItem, setSelectedItem] = useState<FoodItem | null>(
-    () => menuItems.find((item) => item.id === screen?.detailId) ?? null
+    () => items.find((item) => item.id === screen?.detailId) ?? null
   );
   const [basketOpen, setBasketOpen] = useState<boolean>(Boolean(screen?.basketOpen));
   const [basketStep, setBasketStep] = useState<BasketStep>(
@@ -51,7 +52,7 @@ export function Home() {
   return (
     <main className="min-h-screen w-full bg-tochi-navy">
       <HeroSection onExploreMenu={() => scrollToElement('menu')} />
-      <CatalogSection onSelectItem={setSelectedItem} onOpenBasket={openBasket} />
+      <CatalogSection categories={categories} items={items} onSelectItem={setSelectedItem} onOpenBasket={openBasket} />
 
       <FoodDetailModal
         item={selectedItem}

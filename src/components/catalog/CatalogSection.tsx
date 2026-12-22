@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { categories, menuItems } from '../../data/menu';
 import { scrollToElement, useActiveCategory } from '../../hooks/useActiveCategory';
-import type { FoodItem } from '../../types/menu';
+import type { FoodItem, MenuCategory } from '../../types/menu';
 import { MENU_HEADER_OFFSET } from '../../utils/layout';
 import { Footer } from '../Footer';
 import { CategorySection } from './CategorySection';
 import { MenuHeader } from './MenuHeader';
 
 interface CatalogSectionProps {
+  categories: MenuCategory[];
+  items: FoodItem[];
   onSelectItem: (item: FoodItem) => void;
   onOpenBasket: () => void;
 }
 
-export function CatalogSection({ onSelectItem, onOpenBasket }: CatalogSectionProps) {
+export function CatalogSection({ categories, items, onSelectItem, onOpenBasket }: CatalogSectionProps) {
   const categoryIds = useMemo(() => categories.map((c) => c.id), []);
   const activeCategory = useActiveCategory(categoryIds, MENU_HEADER_OFFSET);
   const sectionRef = useRef<HTMLElement>(null);
@@ -48,6 +49,7 @@ export function CatalogSection({ onSelectItem, onOpenBasket }: CatalogSectionPro
       className="relative w-full snap-start bg-tochi-navy">
       
       <MenuHeader
+        categories={categories}
         pinned={pinned}
         activeCategory={activeCategory}
         onSelectCategory={(id) => scrollToElement(id, MENU_HEADER_OFFSET - 8)}
@@ -65,7 +67,7 @@ export function CatalogSection({ onSelectItem, onOpenBasket }: CatalogSectionPro
           <CategorySection
             key={category.id}
             category={category}
-            items={menuItems.filter((item) => item.category === category.id && item.published)}
+            items={items.filter((item) => item.category === category.id && item.published)}
             onSelectItem={onSelectItem} />
 
           )}

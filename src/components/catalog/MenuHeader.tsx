@@ -4,8 +4,10 @@ import { useBasket } from '../../contexts/BasketContext';
 import { BrandLogo } from '../brand/BrandLogo';
 import { MENU_HEADER_HEIGHT } from '../../utils/layout';
 import { CategoryNav } from './CategoryNav';
+import type { MenuCategory } from '../../types/menu';
 
 interface MenuHeaderProps {
+  categories: MenuCategory[];
   pinned: boolean;
   activeCategory: string;
   onSelectCategory: (id: string) => void;
@@ -14,6 +16,7 @@ interface MenuHeaderProps {
 }
 
 export function MenuHeader({
+  categories,
   pinned,
   activeCategory,
   onSelectCategory,
@@ -66,7 +69,7 @@ export function MenuHeader({
         </button>
       </div>
       <div className="mx-auto max-w-content">
-        <CategoryNav activeId={activeCategory} onSelect={onSelectCategory} />
+        <CategoryNav categories={categories} activeId={activeCategory} onSelect={onSelectCategory} />
       </div>
     </header>
     </div>);
