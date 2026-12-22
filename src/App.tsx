@@ -4,9 +4,11 @@ import { sampleBasket } from './data/menu';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { useMenuCatalog } from './hooks/useMenuCatalog';
 import { Home } from './pages/Home';
+import { Admin } from './pages/Admin';
 import { useScreenInit } from './useScreenInit';
 
 export function App() {
+  if (window.location.pathname.startsWith('/admin')) return <Admin />;
   return <QueryClientProvider client={queryClient}><ConsumerApp /></QueryClientProvider>;
 }
 

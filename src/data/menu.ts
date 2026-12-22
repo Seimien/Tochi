@@ -57,7 +57,7 @@ const seed: SeedItem[] = [
   ['M071', 'Roasted Plantain & Ukpaka Sauce', 'nigerian-specials', 'Local Favourites', 8000],
   ['M072', 'Garri (Eba)', 'swallows', 'Swallow Varieties', 2000], ['M073', 'Semovite', 'swallows', 'Swallow Varieties', 1500],
   ['M074', 'Cassava Fufu', 'swallows', 'Swallow Varieties', 1500], ['M075', 'Poundo', 'swallows', 'Swallow Varieties', 5000],
-  ['M076', 'White Rice', 'sides-salads', 'Sides', null], ['M077', 'Boiled Yam', 'sides-salads', 'Sides', 5000],
+  ['M076', 'White Rice', 'sides-salads', 'Sides', 8000], ['M077', 'Boiled Yam', 'sides-salads', 'Sides', 5000],
   ['M078', 'Fried Plantain', 'sides-salads', 'Sides', 1000], ['M079', 'Plantain (Extra)', 'sides-salads', 'Sides', 1000],
   ['M080', 'Coleslaw', 'sides-salads', 'Salads', 2000], ['M081', 'Coleslaw with Chicken', 'sides-salads', 'Salads', 3000], ['M082', 'Nigerian Salad', 'sides-salads', 'Salads', 1000]
 ];
@@ -70,7 +70,7 @@ const variantsByItem: Record<string, FoodItem['variants']> = {
 
 export const menuItems: FoodItem[] = seed.map(([id, name, category, subcategory, price, tags = []]) => ({
   id, name, category, subcategory, description: subcategory, details: `${name} - ${subcategory}.`, image: null, price,
-  variants: variantsByItem[id], tags, available: true, published: id !== 'M076'
+  variants: variantsByItem[id], tags, available: true, published: true
 }));
 
 export const heroDishes: HeroDish[] = [
