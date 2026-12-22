@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOCHI'S EXECUTIVE - LEDGER</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-content">
+            <div class="splash-logo">
+                <i class="fas fa-utensils"></i>
+            </div>
+            <div class="splash-text">TOCHI'S EXECUTIVE - LEDGER</div>
+            <div class="loader"></div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle notification-icon"></i>
+        <span id="notification-text">Order added successfully!</span>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-utensils logo-icon"></i>
+                <div class="logo-text">TOCHI'S EXECUTIVE - LEDGER</div>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-page="addOrder">
+                    <i class="fas fa-plus-circle"></i> Add Order
+                </button>
+                <!-- Removed Current Orders nav button -->
+                <button class="nav-btn" data-page="history">
+                    <i class="fas fa-history"></i> History
+                </button>
+                <button class="nav-btn" data-page="summary">
+                    <i class="fas fa-chart-bar"></i> Summary
+                </button>
+            </nav>
+        </header>
+
+        <!-- Add Order Page -->
+        <section class="page active" id="addOrder">
+            <h2 class="page-title">Add New Order</h2>
+            <div class="card">
+                <form id="orderForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Dish Name</label>
+                            <div class="input-with-dropdown">
+                                <input type="text" id="dishName" placeholder="Enter or select dish name">
+                                <i class="fas fa-chevron-down dropdown-icon"></i>
+                                <div id="dishDropdown" class="dropdown-list"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="quantity" min="1" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Unit Price ($)</label>
+                            <input type="number" id="unitPrice" min="0.01" step="0.01" placeholder="0.00">
+                        </div>
+                        <button type="button" class="btn btn-secondary" id="addDishBtn">
+                            <i class="fas fa-plus"></i> Add Dish
+                        </button>
+                    </div>
+                    <datalist id="dishList">
+                        <option value="Pizza">
+                        <option value="Burger">
+                        <option value="Pasta">
+                        <option value="Salad">
+                        <option value="Chicken">
+                        <option value="Rice">
+                        <!-- More dish options will be populated dynamically -->
+                    </datalist>
+                    <div class="added-dishes" id="addedDishes" style="display: none;">
+                        <h3>Added Dishes</h3>
+                        <div class="table-container">
+                            <table id="addedDishesTable">
+                                <thead>
+                                    <tr>
+                                        <th>Dish</th>
+                                        <th>Qty</th>
+                                        <th>Price</th>
+                                        <th>Total</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Added dishes will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="order-total">
+                            <strong>Total: $<span id="orderTotal">0.00</span></strong>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Add Order
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Removed Current Orders Page -->
+
+        <!-- History Page -->
+        <section class="page" id="history">
+            <h2 class="page-title">Order History</h2>
+            <div class="filter-controls">
+                <div class="form-group" style="flex: 1; min-width: 200px;">
+                    <label for="dateFilter">Filter by Date</label>
+                    <select id="dateFilter" onchange="updateHistoryDisplay()">
+                        <option value="all">All Dates</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card">
+                <div class="table-container">
+                    <table id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Items</th>
+                                <th>View Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- History rows will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" id="historyEmpty" style="display: none;">
+                    <i class="fas fa-history"></i>
+                    <h3>No Order History</h3>
+                    <p>Save some orders to see them here</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary Page -->
+        <section class="page" id="summary">
+        <h2 class="page-title">Sales Summary</h2>
+        <div id="summaryContent">
+            <div class="filter-controls">
+                <div class="form-group" style="flex: 1; min-width: 200px;">
+                    <label for="summaryDateFilter">Date Range</label>
+                    <select id="summaryDateFilter">
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                        <option value="all">All Time</option>
+                    </select>
+                </div>
+                <button class="btn btn-outline" id="refreshSummary" style="align-self: flex-end; margin-bottom: 0.5rem;">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+                <div class="stats-grid summary-stats-grid">
+                    <div class="stat-card total-revenue-card">
+                        <i class="fas fa-dollar-sign"></i>
+                        <div class="stat-value" id="totalRevenue">RWF 0</div>
+                        <div class="stat-label">Total Revenue</div>
+                    </div>
+                    <div class="stat-card half-width-card">
+                        <i class="fas fa-cart-plus"></i>
+                        <div class="stat-value" id="totalOrders">0</div>
+                        <div class="stat-label">Total Orders</div>
+                    </div>
+                    <div class="stat-card half-width-card">
+                        <i class="fas fa-utensils"></i>
+                        <div class="stat-value" id="totalDishes">0</div>
+                        <div class="stat-label">Total Dishes Sold</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Top Selling Dishes</h3>
+                    <div class="table-container">
+                        <table id="topDishesTable">
+                            <thead>
+                                <tr>
+                                    <th>Dish</th>
+                                    <th>Quantity Sold</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Top dishes will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" id="summaryEmpty" style="display: none;">
+                        <i class="fas fa-chart-bar"></i>
+                        <h3>No Data Available</h3>
+                        <p>Save some orders to see summary data</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Order Details</h3>
+            <div id="orderDetails"></div>
+        </div>
+    </div>
+
+
+
+    <script src="app.js"></script>
+    <script>
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.register('sw.js')
+        .then(()=>console.log("Service Worker Registered"))
+        .catch(()=>console.log("SW Registration Failed"));
+    }
+    </script>
+</body>
+</html>
