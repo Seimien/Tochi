@@ -8,7 +8,9 @@ import { Admin } from './pages/Admin';
 import { useScreenInit } from './useScreenInit';
 
 export function App() {
-  if (window.location.pathname.startsWith('/admin')) return <Admin />;
+  const isAdminHost = window.location.hostname === 'admin.tochiexculsive.online' ||
+  window.location.hostname.startsWith('admin.');
+  if (isAdminHost || window.location.pathname.startsWith('/admin')) return <Admin />;
   return <QueryClientProvider client={queryClient}><ConsumerApp /></QueryClientProvider>;
 }
 
